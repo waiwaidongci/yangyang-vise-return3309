@@ -16,3 +16,5 @@ class Run(Base):
     settings: Mapped[dict] = mapped_column(JSON)
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text)
+    trial_id: Mapped[int | None] = mapped_column(ForeignKey('blind_trials.id'), nullable=True, index=True)
+    model_key: Mapped[str | None] = mapped_column(String(16), nullable=True)

@@ -19,6 +19,8 @@ class RunInfo(BaseModel):
     status: RunStatus
     settings: dict
     decision: str | None
+    trial_id: int | None = None
+    model_key: str | None = None
 
 
 class ReviewCreate(BaseModel):

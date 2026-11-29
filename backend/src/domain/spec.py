@@ -25,6 +25,9 @@ SCENARIO = {
 FEATURES = ("return_time_ms", "peak_torque_nm", "residual_offset_mm")
 COLUMNS = ("reading_id", "vise_id", "family", "session_id", "session_date", "split", *FEATURES)
 SPLITS = frozenset({"baseline", "calibration", "candidate"})
+# 两套回位模型：lof 为既有局部离群因子，iforest 为隔离森林对照模型。
+MODELS = frozenset({"lof", "iforest"})
+DEFAULT_MODEL = "lof"
 MIN_BASELINE_SESSIONS = 2
 MIN_CALIBRATION_SESSIONS = 5
 # Input sanity bounds and resolution floors for scaling, in the CSV units.
@@ -34,6 +37,9 @@ READING_LIMITS = {
     "residual_offset_mm": (-100.0, 100.0, 0.001),
 }
 PARAMETERS = {
+    "model": {
+        "label": "回位模型", "type": "enum", "default": DEFAULT_MODEL, "choices": sorted(MODELS),
+    },
     "n_neighbors": {
         "label": "同系列近邻数", "type": "int", "default": 10, "min": 2, "max": 50,
     },
@@ -54,6 +60,11 @@ def resolve_options(options: dict) -> dict:
     resolved = {}
     for key, rule in PARAMETERS.items():
         value = options.get(key, rule["default"])
+        if rule["type"] == "enum":
+            if not isinstance(value, str) or value not in MODELS:
+                raise ValueError(f"{key} 须为以下模型之一：{', '.join(rule['choices'])}。")
+            resolved[key] = value
+            continue
         expected = (int,) if rule["type"] == "int" else (int, float)
         if type(value) not in expected or not rule["min"] <= value <= rule["max"]:
             raise ValueError(f"{key} 须为 {rule['min']} 至 {rule['max']} 之间的{rule['label']}参数值。")

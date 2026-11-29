@@ -40,5 +40,18 @@ def require_admin(actor: Actor):
     return actor
 
 
+def require_planner(actor: Actor):
+    if actor.role not in (Role.ADMIN, Role.ANALYST):
+        raise HTTPException(403, '盲测批次的建立、运行和揭晓需要分析员或负责人权限')
+    return actor
+
+
+def require_member(actor: Actor):
+    # 登录成员（含 viewer）可只读查看盲测批次；写操作由 Planner 或专用端点约束。
+    return actor
+
+
 Writer = Annotated[Account, Depends(require_writer)]
 Admin = Annotated[Account, Depends(require_admin)]
+Planner = Annotated[Account, Depends(require_planner)]
+Member = Annotated[Account, Depends(require_member)]
